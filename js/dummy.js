@@ -207,6 +207,8 @@ const ordersData = [
     }
 ];
 
+const tablesData = Array.from(new Set(ordersData.map(order => order.table))).sort();
+
 function normalizeOrderPayment(order) {
     let updated = false;
     if (!order.paymentMethod) {

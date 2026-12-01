@@ -23,10 +23,10 @@
                 
                 <div class="checkout-card" style="background: var(--white); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--gray-border); margin-bottom: 1.5rem;">
                     <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;"><i class="ph ph-armchair"></i> Informasi Meja</h3>
-                    <p style="color: var(--gray-text); font-size: 0.9rem; margin-bottom: 1rem;">Meja kamu telah terdeteksi secara otomatis melalui QR Code.</p>
-                    <div style="background: var(--gray-bg); padding: 1rem; border-radius: 8px; border: 1px dashed var(--gray-border); font-size: 1.2rem; font-weight: 700; text-align: center; color: var(--black);">
-                        Meja A03
-                    </div>
+                    <label class="checkout-table-label" for="table-number">Pilih meja</label>
+                    <select class="checkout-table-select" id="table-number" name="table" required>
+                        <option value="">Pilih meja</option>
+                    </select>
                 </div>
 
                 <div class="checkout-card" style="background: var(--white); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--gray-border); margin-bottom: 1.5rem;">

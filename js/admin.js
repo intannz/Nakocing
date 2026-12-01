@@ -208,7 +208,9 @@ function orderBadge(order) {
 function renderAdminDashboard() {
     const customers = buildCustomerList();
     const activeOrders = adminOrders.filter(order => ['diproses', 'siap'].includes(order.status));
-    const unpaidOrders = adminOrders.filter(order => order.paymentStatus !== 'terverifikasi');
+    const unpaidOrders = adminOrders.filter(order =>
+        order.paymentStatus !== 'terverifikasi' && order.status !== 'dibatalkan'
+    );
     document.getElementById('stat-orders').textContent = adminOrders.length;
     document.getElementById('stat-active').textContent = activeOrders.length;
     document.getElementById('stat-payments').textContent = unpaidOrders.length;
@@ -224,7 +226,7 @@ function renderAdminDashboard() {
 function renderPendingPayments(orders) {
     const container = document.getElementById('pending-payments');
     if (orders.length === 0) {
-        container.innerHTML = '<p class="admin-empty">Semua pembayaran sudah diverifikasi.</p>';
+        container.innerHTML = '<p class="admin-empty">Tidak ada pembayaran yang menunggu verifikasi.</p>';
         return;
     }
     container.innerHTML = orders.slice(0, 4).map(order => `
@@ -275,7 +277,10 @@ function renderOrdersTable() {
         const items = (order.items || []).map(item => `${item.qty}x ${escapeAdminHTML(item.name)}`).join(', ');
         const paymentAction = order.paymentStatus === 'terverifikasi'
             ? '<span class="admin-verified-label"><i class="ph ph-check-circle"></i> Sudah diverifikasi</span>'
-            : `<button type="button" class="admin-verify-button" data-verify-payment="${escapeAdminHTML(order.id)}"><i class="ph ph-check"></i> Verifikasi bayar</button>`;
+            : order.status === 'dibatalkan'
+                ? '<span class="admin-cancelled-label"><i class="ph ph-x-circle"></i> Pesanan dibatalkan</span>'
+                : `<button type="button" class="admin-verify-button" data-verify-payment="${escapeAdminHTML(order.id)}"><i class="ph ph-check"></i> Verifikasi bayar</button>`;
+        const cancellationDisabled = order.paymentStatus === 'terverifikasi' ? 'disabled' : '';
         return `
             <tr>
                 <td><strong>#${escapeAdminHTML(order.id)}</strong><small>${escapeAdminHTML(order.date)}</small></td>
@@ -286,7 +291,7 @@ function renderOrdersTable() {
                 <td>
                     <label class="sr-only" for="status-${escapeAdminHTML(order.id)}">Status pesanan ${escapeAdminHTML(order.id)}</label>
                     <select class="admin-select admin-status-select" id="status-${escapeAdminHTML(order.id)}" data-order-status="${escapeAdminHTML(order.id)}">
-                        ${Object.entries(orderStatuses).map(([value, status]) => `<option value="${value}" ${order.status === value ? 'selected' : ''}>${status.label}</option>`).join('')}
+                        ${Object.entries(orderStatuses).map(([value, status]) => `<option value="${value}" ${order.status === value ? 'selected' : ''} ${value === 'dibatalkan' ? cancellationDisabled : ''}>${status.label}</option>`).join('')}
                     </select>
                 </td>
             </tr>`;
@@ -320,7 +325,7 @@ function notifyAdmin(message) {
 
 function verifyPayment(orderId) {
     const order = adminOrders.find(item => item.id === orderId);
-    if (!order || order.paymentStatus === 'terverifikasi') return;
+    if (!order || order.paymentStatus === 'terverifikasi' || order.status === 'dibatalkan') return;
     const confirmed = window.confirm(`Konfirmasi pembayaran ${order.paymentMethod === 'cash' ? 'tunai' : 'QRIS'} untuk pesanan ${order.id} sebesar ${adminRupiah(order.total)}?`);
     if (!confirmed) return;
     order.paymentStatus = 'terverifikasi';
@@ -448,6 +453,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const order = adminOrders.find(item => item.id === orderId);
         const nextStatus = event.target.value;
         if (!order || !orderStatuses[nextStatus]) return;
+        if (nextStatus === 'dibatalkan' && order.paymentStatus === 'terverifikasi') {
+            event.target.value = order.status;
+            notifyAdmin('Pesanan yang pembayarannya sudah diverifikasi tidak dapat dibatalkan.');
+            return;
+        }
+        if (nextStatus === 'dibatalkan' && !window.confirm(`Batalkan pesanan ${orderId}?`)) {
+            event.target.value = order.status;
+            return;
+        }
         order.status = nextStatus;
         order.statusLabel = orderStatuses[nextStatus].label;
         order.icon = orderStatuses[nextStatus].icon;

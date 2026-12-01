@@ -104,24 +104,36 @@ function renderFeaturedMenu() {
 }
 
 // Fungsi untuk me-render daftar pesanan di pesanan-saya.html
+function getTodaysPublicOrders() {
+    const today = new Date().toDateString();
+    return getOrders().filter(order => {
+        if (order.source !== 'public' || !order.createdAt) return false;
+        const createdAt = new Date(order.createdAt);
+        return !Number.isNaN(createdAt.getTime()) && createdAt.toDateString() === today;
+    });
+}
+
 function renderOrders() {
     const container = document.getElementById('orders-container');
     if (!container) return;
 
-    // AMBIL DATA DARI STORAGE, BUKAN VARIABEL SEMENTARA
-    const currentOrders = getOrders(); 
+    const currentOrders = getTodaysPublicOrders();
     const activeOrders = currentOrders.filter(order => ['diproses', 'siap'].includes(order.status));
     const completedOrders = currentOrders.filter(order => order.status === 'selesai');
     const totalCount = document.getElementById('orders-total-count');
     const activeCount = document.getElementById('orders-active-count');
     const completedCount = document.getElementById('orders-completed-count');
+    const activeOrderTable = document.getElementById('active-order-table');
     if (totalCount) totalCount.textContent = `${currentOrders.length} pesanan`;
     if (activeCount) activeCount.textContent = `${activeOrders.length} pesanan`;
     if (completedCount) completedCount.textContent = `${completedOrders.length} pesanan`;
+    if (activeOrderTable) activeOrderTable.textContent = currentOrders.length
+        ? currentOrders[0].table
+        : 'Belum ada pesanan hari ini';
     container.innerHTML = ''; 
 
     if (currentOrders.length === 0) {
-        container.innerHTML = '<p class="orders-empty">Belum ada pesanan. Silakan pilih menu favoritmu.</p>';
+        container.innerHTML = '<p class="orders-empty">Belum ada pesanan hari ini. Silakan pilih menu favoritmu.</p>';
         return;
     }
 
@@ -552,12 +564,20 @@ function attachCheckoutEvent() {
     if (payBtn) {
         const nameInput = document.getElementById('customer-name');
         const phoneInput = document.getElementById('customer-phone');
+        const tableInput = document.getElementById('table-number');
         const successModal = document.getElementById('payment-success-modal');
         const successTitle = document.getElementById('payment-success-title');
         const successMessage = document.getElementById('payment-success-message');
         const successIcon = document.getElementById('payment-success-icon');
         const continueButton = document.getElementById('payment-success-continue');
         let redirectTimer;
+        tableInput.innerHTML = '<option value="">Pilih meja</option>';
+        tablesData.forEach(table => {
+            const option = document.createElement('option');
+            option.value = table;
+            option.textContent = table;
+            tableInput.appendChild(option);
+        });
         const savedUser = JSON.parse(localStorage.getItem('nakocing_current_user') || 'null');
         if (savedUser && phoneInput) {
             phoneInput.value = savedUser.phone || '';
@@ -587,6 +607,13 @@ function attachCheckoutEvent() {
             if (normalizedPhone.length < 8) {
                 alert('Masukkan nomor WhatsApp yang valid.');
                 phoneInput.focus();
+                return;
+            }
+
+            const selectedTable = tableInput.value;
+            if (!selectedTable) {
+                alert('Silakan pilih meja sebelum melanjutkan.');
+                tableInput.focus();
                 return;
             }
             
@@ -646,15 +673,17 @@ function attachCheckoutEvent() {
                     userId: userId,
                     customerName: customerName,
                     customerPhone: customerPhone,
+                    source: 'public',
                     status: "diproses",
                     statusLabel: "Diproses",
                     icon: "ph-clock",
                     paymentMethod: paymentMethod,
                     paymentStatus: paymentMethod === 'cash' ? 'menunggu_verifikasi' : 'terverifikasi',
                     paymentStatusLabel: paymentMethod === 'cash' ? 'Menunggu Verifikasi' : 'Pembayaran Selesai',
-                    table: "Meja A03",
+                    table: selectedTable,
                     itemCount: itemCount,
                     date: dateString,
+                    createdAt: today.toISOString(),
                     total: grandTotal,
                     mainImage: cart[0].image, // Ambil gambar item pertama
                     items: formattedItems,

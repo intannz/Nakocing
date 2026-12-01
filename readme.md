@@ -10,7 +10,7 @@ Aplikasi ini mengusung antarmuka minimalis dan elegan dengan nuansa warna monokr
 - **Katalog Menu Interaktif** — Filter menu berdasarkan kategori Kopi, Non Kopi, Makanan, dan Dessert tanpa memuat ulang halaman.
 - **Keranjang Belanja Dinamis** — Menambahkan, mengurangi kuantitas, dan menghapus item pesanan secara langsung menggunakan `localStorage`; keranjang dikosongkan setelah pesanan berhasil disimpan.
 - **Sistem Checkout** — Ringkasan pesanan otomatis dengan perhitungan pajak 10%, data pelanggan wajib untuk setiap pesanan, pilihan pembayaran QRIS atau tunai, serta informasi meja. QRIS demo langsung berstatus selesai, sedangkan tunai menunggu verifikasi kasir.
-- **Halaman Pesanan Saya** — Pelacakan status pesanan, seperti *Diproses*, *Siap Disajikan*, dan *Selesai*, dengan filter interaktif.
+- **Halaman Pesanan Saya** — Menampilkan pesanan publik yang dibuat hari ini pada perangkat tersebut, dengan pelacakan status dan filter interaktif; data dummy lama hanya tersedia di dashboard admin.
 - **Dashboard Admin & Kasir** — Ringkasan pesanan, pengelolaan status, verifikasi pembayaran, rekap pelanggan, dan notifikasi pesanan baru saat dashboard admin terbuka.
 - **Data Pelanggan** — Nama dan nomor WhatsApp yang dimasukkan saat checkout dihubungkan dengan pesanan dan rekap transaksi.
 - **Peta Lokasi Interaktif** — Menampilkan lokasi kafe pada halaman Kontak menggunakan Leaflet JS dan tile OpenStreetMap tanpa memerlukan API key.

@@ -1928,6 +1928,24 @@ a {
     gap: 0.55rem;
 }
 
+.checkout-table-label {
+    display: block;
+    margin-bottom: 0.55rem;
+    color: var(--black);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.checkout-table-select {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--gray-border);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--black);
+    font-size: 0.95rem;
+}
+
 .checkout-customer-fields label {
     color: var(--black);
     font-size: 0.88rem;
@@ -2676,7 +2694,8 @@ html.admin-auth-check body {
 
 .admin-status-badge,
 .admin-payment-badge,
-.admin-verified-label {
+.admin-verified-label,
+.admin-cancelled-label {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
@@ -2704,7 +2723,8 @@ html.admin-auth-check body {
 }
 
 .admin-status-badge.dibatalkan,
-.admin-payment-badge.belum_dibayar {
+.admin-payment-badge.belum_dibayar,
+.admin-cancelled-label {
     background: #f8eaea;
     color: #874343;
 }
