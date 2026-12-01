@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin | NakoCing</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/images/logo-favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="admin-login-page">
+    <main class="admin-login-layout">
+        <section class="admin-login-card" aria-labelledby="admin-login-title">
+            <a class="admin-login-brand" href="../index.html" aria-label="NakoCing, kembali ke beranda">
+                <img src="../assets/images/logo-navbar.svg" alt="NakoCing">
+            </a>
+            <span class="admin-login-eyebrow">PORTAL KHUSUS ADMIN</span>
+            <h1 id="admin-login-title">Masuk ke Dashboard</h1>
+            <p class="admin-login-description">Kelola pesanan dan pembayaran NakoCing melalui akun admin.</p>
+
+            <form id="admin-login-form">
+                <label for="admin-username">Username</label>
+                <input id="admin-username" name="username" type="text" autocomplete="username" required placeholder="Masukkan username">
+
+                <label for="admin-password">Password</label>
+                <div class="admin-password-field">
+                    <input id="admin-password" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan password">
+                    <button id="toggle-admin-password" type="button" aria-label="Tampilkan password">
+                        <i class="ph ph-eye"></i>
+                    </button>
+                </div>
+
+                <button class="admin-login-submit" type="submit">Masuk <i class="ph ph-arrow-right"></i></button>
+                <p id="admin-login-message" class="admin-login-message" role="status" hidden></p>
+            </form>
+
+            <a class="admin-login-home" href="../index.html"><i class="ph ph-arrow-left"></i> Kembali ke beranda</a>
+        </section>
+        <p class="admin-login-copyright">© 2026 NakoCing · Portal administrasi</p>
+    </main>
+    <script src="../js/admin-login.js"></script>
+</body>
+</html>

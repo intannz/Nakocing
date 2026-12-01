@@ -29,6 +29,17 @@
                     </div>
                 </div>
 
+                <div class="checkout-card" style="background: var(--white); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--gray-border); margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;"><i class="ph ph-user"></i> Data Pelanggan</h3>
+                    <div class="checkout-customer-fields">
+                        <label for="customer-name">Nama pelanggan</label>
+                        <input id="customer-name" name="customerName" type="text" autocomplete="off" required placeholder="Masukkan nama pelanggan">
+                        <small class="checkout-customer-hint">Nama ini akan dicatat pada pesanan dan ditampilkan kepada admin.</small>
+                        <label for="customer-phone">Nomor WhatsApp</label>
+                        <input id="customer-phone" name="customerPhone" type="tel" autocomplete="tel" required placeholder="Contoh: 081234567890">
+                    </div>
+                </div>
+
                 <div class="checkout-card" style="background: var(--white); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--gray-border);">
                     <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;"><i class="ph ph-credit-card"></i> Metode Pembayaran</h3>
                     
@@ -89,6 +100,18 @@
             
         </div>
     </main>
+
+    <div class="payment-success-overlay" id="payment-success-modal" role="dialog" aria-modal="true" aria-labelledby="payment-success-title" aria-describedby="payment-success-message" hidden>
+        <section class="payment-success-dialog">
+            <span class="payment-success-icon"><i class="ph ph-check-circle" id="payment-success-icon"></i></span>
+            <p class="payment-success-eyebrow">NAKOCING · CHECKOUT</p>
+            <h2 id="payment-success-title">Pesanan berhasil dibuat</h2>
+            <p id="payment-success-message"></p>
+            <button type="button" class="btn btn-dark payment-success-button" id="payment-success-continue">
+                Lihat Pesanan Saya <i class="ph ph-arrow-right"></i>
+            </button>
+        </section>
+    </div>
 
     <div id="footer-container"></div>
 

@@ -109,13 +109,26 @@ const formatRupiah = (number) => {
     }).format(number);
 };
 
+// Data Dummy Pelanggan
+const usersData = [
+    { id: "USR-001", name: "Nadia Putri", phone: "081234567801" },
+    { id: "USR-002", name: "Rizky Pratama", phone: "081234567802" },
+    { id: "USR-003", name: "Alya Safitri", phone: "081234567803" }
+];
+
 // Data Dummy Pesanan
 const ordersData = [
     {
         id: "NK-005",
+        userId: "USR-001",
+        customerName: "Nadia Putri",
+        customerPhone: "081234567801",
         status: "diproses",
         statusLabel: "Diproses",
         icon: "ph-clock",
+        paymentMethod: "qris",
+        paymentStatus: "terverifikasi",
+        paymentStatusLabel: "Pembayaran Selesai",
         table: "Meja A03",
         itemCount: 2,
         date: "12 Okt 2026, 10:24",
@@ -129,9 +142,15 @@ const ordersData = [
     },
     {
         id: "NK-004",
+        userId: "USR-002",
+        customerName: "Rizky Pratama",
+        customerPhone: "081234567802",
         status: "siap",
         statusLabel: "Siap Disajikan",
         icon: "ph-chef-hat",
+        paymentMethod: "cash",
+        paymentStatus: "menunggu_verifikasi",
+        paymentStatusLabel: "Menunggu Verifikasi",
         table: "Meja B01",
         itemCount: 3,
         date: "12 Okt 2026, 11:03",
@@ -145,9 +164,15 @@ const ordersData = [
     },
     {
         id: "NK-003",
+        userId: "USR-003",
+        customerName: "Alya Safitri",
+        customerPhone: "081234567803",
         status: "selesai",
         statusLabel: "Selesai",
         icon: "ph-check-circle",
+        paymentMethod: "qris",
+        paymentStatus: "terverifikasi",
+        paymentStatusLabel: "Terverifikasi",
         table: "Meja C02",
         itemCount: 1,
         date: "11 Okt 2026, 16:45",
@@ -160,9 +185,15 @@ const ordersData = [
     },
     {
         id: "NK-002",
+        userId: "USR-001",
+        customerName: "Nadia Putri",
+        customerPhone: "081234567801",
         status: "selesai",
         statusLabel: "Selesai",
         icon: "ph-check-circle",
+        paymentMethod: "cash",
+        paymentStatus: "terverifikasi",
+        paymentStatusLabel: "Terverifikasi",
         table: "Meja A01",
         itemCount: 2,
         date: "10 Okt 2026, 14:12",
@@ -175,3 +206,36 @@ const ordersData = [
         extra: 0
     }
 ];
+
+function normalizeOrderPayment(order) {
+    let updated = false;
+    if (!order.paymentMethod) {
+        order.paymentMethod = "qris";
+        updated = true;
+    }
+
+    if (order.paymentMethod === "qris") {
+        if (order.paymentStatus !== "terverifikasi") {
+            order.paymentStatus = "terverifikasi";
+            updated = true;
+        }
+        if (order.paymentStatusLabel !== "Pembayaran Selesai") {
+            order.paymentStatusLabel = "Pembayaran Selesai";
+            updated = true;
+        }
+        return updated;
+    }
+
+    if (order.paymentStatus === "belum_dibayar" || !order.paymentStatus) {
+        order.paymentStatus = "menunggu_verifikasi";
+        updated = true;
+    }
+    const statusLabel = order.paymentStatus === "terverifikasi"
+        ? "Terverifikasi"
+        : "Menunggu Verifikasi";
+    if (order.paymentStatusLabel !== statusLabel) {
+        order.paymentStatusLabel = statusLabel;
+        updated = true;
+    }
+    return updated;
+}

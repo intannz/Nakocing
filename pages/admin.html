@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id" class="admin-auth-check">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin | NakoCing</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/images/logo-favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="../js/admin-guard.js"></script>
+</head>
+<body class="admin-page">
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <div class="admin-sidebar-heading">
+                <a href="../index.html" class="admin-brand" aria-label="NakoCing">
+                    <img src="../assets/images/logo-footer.svg" alt="NakoCing">
+                    <i class="ph-fill ph-paw-print admin-brand-mark" aria-hidden="true"></i>
+                </a>
+                <button class="admin-sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Ciutkan sidebar" title="Ciutkan sidebar">
+                    <i class="ph ph-sidebar-simple"></i>
+                </button>
+            </div>
+            <p class="admin-nav-label">ADMIN</p>
+            <nav class="admin-nav" aria-label="Navigasi dashboard">
+                <button class="admin-nav-link active" type="button" data-admin-view="overview" aria-label="Ringkasan" title="Ringkasan">
+                    <i class="ph ph-squares-four"></i><span class="admin-nav-text">Ringkasan</span>
+                </button>
+                <button class="admin-nav-link" type="button" data-admin-view="orders" aria-label="Kelola Pesanan" title="Kelola Pesanan">
+                    <i class="ph ph-receipt"></i><span class="admin-nav-text">Kelola Pesanan</span>
+                    <span class="admin-nav-count" id="pending-count">0</span>
+                </button>
+                <button class="admin-nav-link" type="button" data-admin-view="customers" aria-label="Pelanggan" title="Pelanggan">
+                    <i class="ph ph-users"></i><span class="admin-nav-text">Pelanggan</span>
+                </button>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <i class="ph ph-info"></i>
+                <span>Mode demo: data tersimpan di browser ini.</span>
+            </div>
+        </aside>
+
+        <div class="admin-content">
+          <main class="admin-main">
+            <header class="admin-topbar">
+                <div>
+                    <p class="admin-eyebrow">NAKOCING / OPERASIONAL</p>
+                    <h1 id="admin-page-title">Ringkasan</h1>
+                </div>
+                <div class="admin-topbar-actions">
+                    <div class="admin-notifications" id="admin-notifications">
+                        <button class="admin-notification-toggle" id="admin-notification-toggle" type="button" aria-label="Notifikasi pesanan" aria-expanded="false" aria-controls="admin-notification-panel">
+                            <i class="ph ph-bell"></i>
+                            <span class="admin-notification-count" id="admin-notification-count" hidden>0</span>
+                        </button>
+                        <section class="admin-notification-panel" id="admin-notification-panel" aria-labelledby="admin-notification-title" hidden>
+                            <header class="admin-notification-heading">
+                                <h2 id="admin-notification-title">Notifikasi Pesanan</h2>
+                                <button type="button" id="mark-notifications-read" class="admin-text-button">Tandai dibaca</button>
+                            </header>
+                            <div id="admin-notification-list" class="admin-notification-list"></div>
+                        </section>
+                    </div>
+                    <div class="admin-profile" id="admin-profile">
+                        <button class="admin-account" id="profile-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-profile-menu" aria-label="Buka menu profil">
+                            <span class="admin-avatar"><i class="ph ph-user"></i></span>
+                            <i class="ph ph-caret-down admin-profile-caret"></i>
+                        </button>
+                        <div class="admin-profile-menu" id="admin-profile-menu" hidden>
+                            <div class="admin-profile-details">
+                                <strong>Admin NakoCing</strong>
+                                <small>Kasir &amp; pengelola</small>
+                            </div>
+                            <a class="admin-logout-link" id="admin-logout" href="admin-login.html"><i class="ph ph-sign-out"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="admin-view active" id="admin-overview">
+                <div class="admin-welcome">
+                    <div>
+                        <span class="admin-eyebrow">DASHBOARD HARI INI</span>
+                        <h2>Halo, Admin</h2>
+                        <p>Pantau pesanan, pelanggan, dan pembayaran NakoCing dari satu tempat.</p>
+                    </div>
+                </div>
+
+                <div class="admin-stat-grid">
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-icon"><i class="ph ph-receipt"></i></span>
+                        <p>Total Pesanan</p><strong id="stat-orders">0</strong>
+                        <small>Pesanan di perangkat ini</small>
+                    </article>
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-icon"><i class="ph ph-hourglass"></i></span>
+                        <p>Perlu Diproses</p><strong id="stat-active">0</strong>
+                        <small>Diproses atau siap disajikan</small>
+                    </article>
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-icon"><i class="ph ph-wallet"></i></span>
+                        <p>Perlu Verifikasi</p><strong id="stat-payments">0</strong>
+                        <small>Menunggu konfirmasi kasir</small>
+                    </article>
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-icon"><i class="ph ph-users"></i></span>
+                        <p>Total Pelanggan</p><strong id="stat-customers">0</strong>
+                        <small>Pelanggan terhubung ke pesanan</small>
+                    </article>
+                </div>
+
+                <div class="admin-panel">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <span class="admin-eyebrow">TINDAKAN KASIR</span>
+                            <h2>Pembayaran menunggu verifikasi</h2>
+                        </div>
+                        <button class="admin-text-button" type="button" data-open-view="orders">Lihat semua pesanan <i class="ph ph-arrow-right"></i></button>
+                    </div>
+                    <div id="pending-payments" class="admin-pending-list"></div>
+                </div>
+
+                <div class="admin-panel">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <span class="admin-eyebrow">TERBARU</span>
+                            <h2>Pesanan terkini</h2>
+                        </div>
+                        <button class="admin-text-button" type="button" data-open-view="orders">Kelola pesanan <i class="ph ph-arrow-right"></i></button>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Meja</th><th>Total</th><th>Status</th></tr></thead>
+                            <tbody id="recent-orders"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-view" id="admin-orders">
+                <div class="admin-page-intro">
+                    <p>Perbarui progres dapur dan konfirmasi pembayaran di kasir.</p>
+                </div>
+                <div class="admin-panel">
+                    <div class="admin-order-tools">
+                        <label class="admin-search"><i class="ph ph-magnifying-glass"></i><input id="order-search" type="search" placeholder="Cari ID, nama, atau nomor pelanggan"></label>
+                        <label class="admin-filter-label" for="order-filter">Status</label>
+                        <select id="order-filter" class="admin-select">
+                            <option value="semua">Semua pesanan</option>
+                            <option value="diproses">Diproses</option>
+                            <option value="siap">Siap disajikan</option>
+                            <option value="selesai">Selesai</option>
+                            <option value="dibatalkan">Dibatalkan</option>
+                        </select>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table admin-orders-table">
+                            <thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Detail</th><th>Total</th><th>Pembayaran</th><th>Status pesanan</th></tr></thead>
+                            <tbody id="orders-table-body"></tbody>
+                        </table>
+                    </div>
+                    <p class="admin-table-footnote">Konfirmasi pembayaran hanya tersedia untuk transaksi yang belum terverifikasi.</p>
+                </div>
+            </section>
+
+            <section class="admin-view" id="admin-customers">
+                <div class="admin-page-intro">
+                    <p>Pelanggan yang terhubung melalui informasi pemesan saat checkout.</p>
+                </div>
+                <div class="admin-panel">
+                    <div class="admin-panel-heading">
+                        <div><span class="admin-eyebrow">PELANGGAN</span><h2 id="customer-list-title">Daftar pelanggan</h2></div>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Pelanggan</th><th>Nomor WhatsApp</th><th>Jumlah pesanan</th><th>Total transaksi</th><th>Pesanan terakhir</th></tr></thead>
+                            <tbody id="customers-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+          </main>
+          <div id="admin-footer-container"></div>
+        </div>
+    </div>
+    <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+    <script src="../js/dummy.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

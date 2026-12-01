@@ -62,6 +62,16 @@ function updateCartBadge() {
     }
 }
 
+function escapeHTML(value) {
+    return String(value || '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+}
+
 // Fungsi untuk me-render menu di halaman Beranda (index.html)
 function renderFeaturedMenu() {
     const grid = document.querySelector('.featured-menu .menu-grid');
@@ -100,7 +110,20 @@ function renderOrders() {
 
     // AMBIL DATA DARI STORAGE, BUKAN VARIABEL SEMENTARA
     const currentOrders = getOrders(); 
+    const activeOrders = currentOrders.filter(order => ['diproses', 'siap'].includes(order.status));
+    const completedOrders = currentOrders.filter(order => order.status === 'selesai');
+    const totalCount = document.getElementById('orders-total-count');
+    const activeCount = document.getElementById('orders-active-count');
+    const completedCount = document.getElementById('orders-completed-count');
+    if (totalCount) totalCount.textContent = `${currentOrders.length} pesanan`;
+    if (activeCount) activeCount.textContent = `${activeOrders.length} pesanan`;
+    if (completedCount) completedCount.textContent = `${completedOrders.length} pesanan`;
     container.innerHTML = ''; 
+
+    if (currentOrders.length === 0) {
+        container.innerHTML = '<p class="orders-empty">Belum ada pesanan. Silakan pilih menu favoritmu.</p>';
+        return;
+    }
 
     currentOrders.forEach(order => {
         let miniItemsHtml = '';
@@ -127,12 +150,13 @@ function renderOrders() {
                     <div class="order-top">
                         <div class="order-title-group">
                             <h3>#${order.id}</h3>
-                            <span class="order-meta">${order.table} &nbsp;&bull;&nbsp; ${order.itemCount} item &nbsp;&bull;&nbsp; ${order.date}</span>
+                            <span class="order-meta">${escapeHTML(order.customerName || 'Pelanggan')} &nbsp;&bull;&nbsp; ${escapeHTML(order.table)} &nbsp;&bull;&nbsp; ${order.itemCount} item &nbsp;&bull;&nbsp; ${escapeHTML(order.date)}</span>
                         </div>
                         <div class="status-badge ${order.status}">
                             <i class="ph ${order.icon}"></i> ${order.statusLabel}
                         </div>
                     </div>
+                    <p class="order-payment-note">Pembayaran: ${escapeHTML(order.paymentStatusLabel || 'Menunggu Verifikasi')}</p>
                     <div class="order-items-mini">
                         ${miniItemsHtml}
                     </div>
@@ -143,6 +167,9 @@ function renderOrders() {
             </div>
         `;
     });
+
+    const activeFilter = document.querySelector('.orders-filters .filter-btn.active');
+    if (activeFilter) applyOrderFilter(getOrderFilterText(activeFilter));
 }
 
 // Fungsi untuk me-render menu berdasarkan kategori di Menu (menu.html)
@@ -289,6 +316,33 @@ document.addEventListener('DOMContentLoaded', () => {
     // Panggil fungsi render
     renderFeaturedMenu();
     renderOrders();
+    window.addEventListener('storage', event => {
+        if (event.key === 'nakocing_orders' && document.getElementById('orders-container')) {
+            renderOrders();
+        }
+        if (event.key === 'nakocing_cart') {
+            updateCartBadge();
+            renderCartSidebar();
+            renderCheckoutItems();
+        }
+    });
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        updateCartBadge();
+        renderCartSidebar();
+        renderCheckoutItems();
+        const payButton = document.getElementById('btn-pay');
+        if (payButton && getCart().length === 0) {
+            payButton.disabled = false;
+            payButton.innerHTML = 'Bayar Sekarang <i class="ph ph-check-circle"></i>';
+            const successModal = document.getElementById('payment-success-modal');
+            if (successModal) {
+                successModal.hidden = true;
+                successModal.classList.remove('is-pending');
+            }
+            document.body.classList.remove('payment-modal-open');
+        }
+    });
     renderCartSidebar();
     renderCheckoutItems();
     attachCheckoutEvent();
@@ -495,20 +549,58 @@ function renderCheckoutItems() {
 // Simulasi Klik Tombol Bayar
 function attachCheckoutEvent() {
     const payBtn = document.getElementById('btn-pay');
-    if(payBtn) {
+    if (payBtn) {
+        const nameInput = document.getElementById('customer-name');
+        const phoneInput = document.getElementById('customer-phone');
+        const successModal = document.getElementById('payment-success-modal');
+        const successTitle = document.getElementById('payment-success-title');
+        const successMessage = document.getElementById('payment-success-message');
+        const successIcon = document.getElementById('payment-success-icon');
+        const continueButton = document.getElementById('payment-success-continue');
+        let redirectTimer;
+        const savedUser = JSON.parse(localStorage.getItem('nakocing_current_user') || 'null');
+        if (savedUser && phoneInput) {
+            phoneInput.value = savedUser.phone || '';
+        }
+
+        continueButton.addEventListener('click', () => {
+            window.clearTimeout(redirectTimer);
+            window.location.href = 'pesanan-saya.html';
+        });
+
         payBtn.addEventListener('click', () => {
             const cart = getCart();
             if(cart.length === 0) {
                 alert("Keranjang kosong!");
                 return;
             }
+
+            const customerName = nameInput.value.trim();
+            const customerPhone = phoneInput.value.trim();
+            if (!customerName || !customerPhone) {
+                alert('Nama pemesan dan nomor WhatsApp wajib diisi.');
+                (customerName ? phoneInput : nameInput).focus();
+                return;
+            }
+
+            const normalizedPhone = customerPhone.replace(/\D/g, '');
+            if (normalizedPhone.length < 8) {
+                alert('Masukkan nomor WhatsApp yang valid.');
+                phoneInput.focus();
+                return;
+            }
             
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
             payBtn.innerHTML = 'Memproses...';
             payBtn.disabled = true;
             
             setTimeout(() => {
-                // 1. Buat ID Pesanan Baru Acak (misal: NK-006)
-                const newId = `NK-00${Math.floor(Math.random() * 900) + 100}`;
+                const currentOrders = getOrders();
+                const lastOrderNumber = currentOrders.reduce((highest, order) => {
+                    const match = String(order.id).match(/^NK-(\d+)$/);
+                    return match ? Math.max(highest, Number(match[1])) : highest;
+                }, 0);
+                const newId = `NK-${String(lastOrderNumber + 1).padStart(3, '0')}`;
                 
                 // 2. Hitung Total dan Item
                 let subtotal = 0;
@@ -530,30 +622,67 @@ function attachCheckoutEvent() {
                 
                 // 3. Format Tanggal Hari Ini
                 const today = new Date();
-                const dateString = `${today.getDate()} Okt ${today.getFullYear()}, ${today.getHours()}:${String(today.getMinutes()).padStart(2, '0')}`;
-                
+                const dateString = new Intl.DateTimeFormat('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }).format(today);
+                const userId = `USR-${normalizedPhone}`;
+                const currentUser = { id: userId, name: customerName, phone: customerPhone };
+                const users = JSON.parse(localStorage.getItem('nakocing_users') || '[]');
+                const userIndex = users.findIndex(user => user.id === userId);
+                if (userIndex === -1) {
+                    users.push(currentUser);
+                } else {
+                    users[userIndex] = currentUser;
+                }
+                localStorage.setItem('nakocing_users', JSON.stringify(users));
+                localStorage.setItem('nakocing_current_user', JSON.stringify(currentUser));
                 // 4. Buat Object Pesanan Baru
                 const newOrder = {
                     id: newId,
+                    userId: userId,
+                    customerName: customerName,
+                    customerPhone: customerPhone,
                     status: "diproses",
                     statusLabel: "Diproses",
                     icon: "ph-clock",
+                    paymentMethod: paymentMethod,
+                    paymentStatus: paymentMethod === 'cash' ? 'menunggu_verifikasi' : 'terverifikasi',
+                    paymentStatusLabel: paymentMethod === 'cash' ? 'Menunggu Verifikasi' : 'Pembayaran Selesai',
                     table: "Meja A03",
                     itemCount: itemCount,
                     date: dateString,
                     total: grandTotal,
                     mainImage: cart[0].image, // Ambil gambar item pertama
-                    items: formattedItems.slice(0, 2), // Tampilkan maks 2 gambar mini
-                    extra: formattedItems.length > 2 ? formattedItems.length - 2 : 0
+                    items: formattedItems,
+                    extra: 0
                 };
                 
                 // 5. Masukkan ke urutan paling atas di Local Storage
-                let currentOrders = getOrders();
                 currentOrders.unshift(newOrder); 
                 localStorage.setItem('nakocing_orders', JSON.stringify(currentOrders));
-                
-                // 6. Redirect ke halaman Pesanan Saya
-                window.location.href = "pesanan-saya.html";
+                saveCart([]);
+                renderCartSidebar();
+                renderCheckoutItems();
+                successTitle.textContent = paymentMethod === 'qris'
+                    ? 'Pembayaran Selesai'
+                    : 'Menunggu Verifikasi Admin';
+                successMessage.textContent = paymentMethod === 'qris'
+                    ? `Pembayaran QRIS untuk pesanan ${newId} selesai (simulasi).`
+                    : `Pesanan ${newId} dibuat. Pembayaran tunai menunggu verifikasi admin.`;
+                successIcon.className = paymentMethod === 'qris'
+                    ? 'ph ph-check-circle'
+                    : 'ph ph-clock';
+                successModal.classList.toggle('is-pending', paymentMethod === 'cash');
+                successModal.hidden = false;
+                document.body.classList.add('payment-modal-open');
+                continueButton.focus();
+                redirectTimer = window.setTimeout(() => {
+                    window.location.href = 'pesanan-saya.html';
+                }, 2200);
             }, 1500);
         });
     }
@@ -625,7 +754,6 @@ function initCategoryFilter() {
 
 function initOrderFilters() {
     const filterBtns = document.querySelectorAll('.orders-filters .filter-btn');
-    const orderCards = document.querySelectorAll('.order-card');
 
     if (filterBtns.length === 0) return;
 
@@ -636,21 +764,24 @@ function initOrderFilters() {
             // Tambahkan status aktif ke tombol yang diklik
             btn.classList.add('active');
 
-            // Ambil teks dari tombol (Semua, Diproses, Siap Disajikan, Selesai)
-            const filterText = btn.textContent.trim().toLowerCase();
-
-            orderCards.forEach(card => {
-                // Ambil status dari badge di dalam masing-masing card
-                const statusBadge = card.querySelector('.status-badge').textContent.trim().toLowerCase();
-                
-                // Logika penyaringan
-                if (filterText === 'semua' || statusBadge.includes(filterText)) {
-                    card.style.display = 'flex'; // Tampilkan
-                } else {
-                    card.style.display = 'none'; // Sembunyikan
-                }
-            });
+            applyOrderFilter(getOrderFilterText(btn));
         });
+    });
+}
+
+function getOrderFilterText(button) {
+    return Array.from(button.childNodes)
+        .filter(node => node.nodeType === Node.TEXT_NODE)
+        .map(node => node.textContent)
+        .join(' ')
+        .trim()
+        .toLowerCase();
+}
+
+function applyOrderFilter(filterText) {
+    document.querySelectorAll('.order-card').forEach(card => {
+        const statusBadge = card.querySelector('.status-badge').textContent.trim().toLowerCase();
+        card.style.display = filterText === 'semua' || statusBadge.includes(filterText) ? 'flex' : 'none';
     });
 }
 
@@ -734,14 +865,15 @@ function initHeroSlider() {
 // Fungsi untuk mengambil Riwayat Pesanan dari Local Storage
 function getOrders() {
     const localOrders = localStorage.getItem('nakocing_orders');
-    if (localOrders) {
-        return JSON.parse(localOrders);
-    } else {
-        // Jika baru pertama kali buka, ambil data bawaan dari dummy.js
-        if (typeof ordersData !== 'undefined') {
-            localStorage.setItem('nakocing_orders', JSON.stringify(ordersData));
-            return ordersData;
-        }
-        return [];
+    const orders = localOrders
+        ? JSON.parse(localOrders)
+        : (typeof ordersData !== 'undefined' ? JSON.parse(JSON.stringify(ordersData)) : []);
+    let updated = !localOrders && orders.length > 0;
+    orders.forEach(order => {
+        updated = normalizeOrderPayment(order) || updated;
+    });
+    if (updated) {
+        localStorage.setItem('nakocing_orders', JSON.stringify(orders));
     }
+    return orders;
 }
